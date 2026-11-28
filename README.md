@@ -170,7 +170,7 @@ funcionários e produtos, além do ciclo completo de uma encomenda.
 **Requisito:** Java 17 ou superior (não precisa instalar Maven: o projeto traz o Maven Wrapper).
 
 ```bash
-git clone https://github.com/thiagoapa/gestao-encomendas.git
+git clone https://github.com/Kleber1245/gestao-encomendas.git
 cd gestao-encomendas
 
 # rodar os testes (regras de negócio + mapeamentos JPA)
