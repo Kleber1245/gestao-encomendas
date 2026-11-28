@@ -43,6 +43,12 @@ public class EncomendaController {
         return ResponseEntity.ok(service.adicionarItem(id, request));
     }
 
+    @PostMapping("/{id}/configuracao-inicial")
+    public ResponseEntity<EncomendaResumoResponse> configurarRascunho(
+            @PathVariable Long id, @Valid @RequestBody ConfigurarEncomendaRequest request) {
+        return ResponseEntity.ok(service.configurarRascunho(id, request));
+    }
+
     @PatchMapping("/{id}/prazo")
     public ResponseEntity<EncomendaResumoResponse> definirPrazo(
             @PathVariable Long id, @Valid @RequestBody DefinirPrazoRequest request) {
@@ -61,6 +67,24 @@ public class EncomendaController {
         return ResponseEntity.ok(service.iniciarProducao(id, request));
     }
 
+    @PostMapping("/{id}/equipe")
+    public ResponseEntity<EncomendaResumoResponse> designarParaProducao(
+            @PathVariable Long id, @Valid @RequestBody DesignarProducaoRequest request) {
+        return ResponseEntity.ok(service.designarParaProducao(id, request));
+    }
+
+    @PatchMapping("/{id}/especificacao")
+    public ResponseEntity<EncomendaResumoResponse> alterarEspecificacao(
+            @PathVariable Long id, @Valid @RequestBody AlterarEspecificacaoRequest request) {
+        return ResponseEntity.ok(service.alterarEspecificacao(id, request));
+    }
+
+    @PostMapping("/{id}/confirmar-revisao")
+    public ResponseEntity<EncomendaResumoResponse> confirmarRevisaoNaProducao(
+            @PathVariable Long id, @Valid @RequestBody AcaoFuncionarioRequest request) {
+        return ResponseEntity.ok(service.confirmarRevisaoNaProducao(id, request));
+    }
+
     @PostMapping("/{id}/pronta")
     public ResponseEntity<EncomendaResumoResponse> marcarPronta(
             @PathVariable Long id, @Valid @RequestBody AcaoFuncionarioRequest request) {
@@ -77,6 +101,18 @@ public class EncomendaController {
     public ResponseEntity<EncomendaResumoResponse> registrarPagamento(
             @PathVariable Long id, @Valid @RequestBody PagamentoRequest request) {
         return ResponseEntity.ok(service.registrarPagamento(id, request));
+    }
+
+    @PatchMapping("/{id}/percentual-sinal")
+    public ResponseEntity<EncomendaResumoResponse> ajustarPercentualSinal(
+            @PathVariable Long id, @Valid @RequestBody AjustarSinalRequest request) {
+        return ResponseEntity.ok(service.ajustarPercentualSinal(id, request));
+    }
+
+    @PostMapping("/{id}/anexos")
+    public ResponseEntity<EncomendaResumoResponse> anexarArquivo(
+            @PathVariable Long id, @Valid @RequestBody AnexarArquivoRequest request) {
+        return ResponseEntity.ok(service.anexarArquivo(id, request));
     }
 
     @PostMapping("/{id}/cancelar")

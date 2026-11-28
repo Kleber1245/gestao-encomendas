@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153a32">
+  <title>Encomendas | Gestão</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="/" aria-label="Gestão de Encomendas - início">
+      <span class="brand-mark">GE</span>
+      <span><strong>feito<span class="brand-dot">.</span></strong><small>gestão de encomendas</small></span>
+    </a>
+    <nav class="navigation" aria-label="Navegação principal">
+      <button class="nav-link active" data-view="overview"><span>◫</span> Visão geral</button>
+      <button class="nav-link" data-view="orders"><span>▤</span> Encomendas</button>
+      <button class="nav-link" data-view="clients"><span>♙</span> Clientes</button>
+      <button class="nav-link" data-view="products"><span>◇</span> Produtos</button>
+      <button class="nav-link" data-view="team"><span>♧</span> Equipe</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <span class="status-dot"></span>
+      <span><strong>Sistema conectado</strong><small>API local • H2</small></span>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow" id="today-label">GESTÃO DO ATELIÊ</p>
+        <h1 id="page-title">Visão geral</h1>
+      </div>
+      <div class="top-actions">
+        <span class="last-updated" id="last-updated">Carregando dados...</span>
+        <button class="button button-quiet" id="refresh-button" type="button" aria-label="Atualizar dados">↻ <span>Atualizar</span></button>
+      </div>
+    </header>
+
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+    <section class="view active" id="view-overview" aria-labelledby="page-title">
+      <div class="welcome-card">
+        <div>
+          <p class="eyebrow light">SEU DIA, EM UM SÓ LUGAR</p>
+          <h2>Encomendas bem cuidadas,<br>do primeiro contato à entrega.</h2>
+          <p>Acompanhe prazos, produção e pagamentos sem perder nenhum detalhe.</p>
+        </div>
+        <button class="button button-light" data-open="order" type="button">＋ Nova encomenda</button>
+        <span class="welcome-art" aria-hidden="true">✳</span>
+      </div>
+
+      <div class="stats-grid">
+        <article class="stat-card"><span class="stat-icon mint">▤</span><span class="stat-label">Encomendas ativas</span><strong id="stat-active">—</strong><small>em andamento</small></article>
+        <article class="stat-card"><span class="stat-icon peach">◷</span><span class="stat-label">Aguardando produção</span><strong id="stat-pending">—</strong><small>confirmadas</small></article>
+        <article class="stat-card"><span class="stat-icon blue">✦</span><span class="stat-label">Prontas para entregar</span><strong id="stat-ready">—</strong><small>aguardando retirada</small></article>
+        <article class="stat-card"><span class="stat-icon lilac">$</span><span class="stat-label">Saldo a receber</span><strong id="stat-balance">—</strong><small>em encomendas ativas</small></article>
+      </div>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <div><p class="eyebrow">ACOMPANHAMENTO</p><h2>Encomendas recentes</h2></div>
+          <button class="text-button" data-view="orders" type="button">Ver todas <span>→</span></button>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr><th>ENCOMENDA</th><th>CLIENTE</th><th>ENTREGA</th><th>VALOR</th><th>STATUS</th></tr></thead><tbody id="recent-orders"></tbody></table>
+        </div>
+        <p class="empty-state" id="recent-empty" hidden>Nenhuma encomenda por aqui ainda. Comece criando a primeira.</p>
+      </section>
+    </section>
+
+    <section class="view" id="view-orders">
+      <div class="view-toolbar">
+        <div><p class="eyebrow">PEDIDOS E PRODUÇÃO</p><h2>Todas as encomendas</h2></div>
+        <div class="toolbar-actions">
+          <label class="sr-only" for="order-filter">Filtrar por status</label>
+          <select class="control filter-select" id="order-filter">
+            <option value="">Todos os status</option>
+            <option value="RASCUNHO">Rascunho</option><option value="PENDENTE">Pendente</option>
+            <option value="EM_PRODUCAO">Em produção</option><option value="PRONTO">Pronta</option>
+            <option value="ENTREGUE">Entregue</option><option value="CANCELADA">Cancelada</option>
+          </select>
+          <button class="button button-primary" data-open="order" type="button">＋ Nova encomenda</button>
+        </div>
+      </div>
+      <section class="panel">
+        <div class="table-wrap">
+          <table><thead><tr><th>ENCOMENDA</th><th>CLIENTE</th><th>PREVISTA PARA</th><th>TOTAL / SALDO</th><th>STATUS</th><th>AÇÕES</th></tr></thead><tbody id="orders-table"></tbody></table>
+        </div>
+        <p class="empty-state" id="orders-empty" hidden>Nenhuma encomenda encontrada.</p>
+      </section>
+    </section>
+
+    <section class="view" id="view-clients">
+      <div class="view-toolbar">
+        <div><p class="eyebrow">RELACIONAMENTO</p><h2>Clientes</h2></div>
+        <button class="button button-primary" data-open="client" type="button">＋ Novo cliente</button>
+      </div>
+      <section class="panel"><div class="table-wrap">
+        <table><thead><tr><th>NOME</th><th>TIPO</th><th>TELEFONE</th><th>E-MAIL</th><th>CADASTRO</th><th>AÇÕES</th></tr></thead><tbody id="clients-table"></tbody></table>
+      </div><p class="empty-state" id="clients-empty" hidden>Nenhum cliente cadastrado ainda.</p></section>
+    </section>
+
+    <section class="view" id="view-products">
+      <div class="view-toolbar">
+        <div><p class="eyebrow">CATÁLOGO</p><h2>Produtos</h2></div>
+        <button class="button button-primary" data-open="product" type="button">＋ Novo produto</button>
+      </div>
+      <section class="panel"><div class="table-wrap">
+        <table><thead><tr><th>PRODUTO</th><th>DESCRIÇÃO</th><th>PREÇO BASE</th><th>ESFORÇO</th><th>STATUS</th><th>AÇÕES</th></tr></thead><tbody id="products-table"></tbody></table>
+      </div><p class="empty-state" id="products-empty" hidden>Nenhum produto cadastrado ainda.</p></section>
+    </section>
+
+    <section class="view" id="view-team">
+      <div class="view-toolbar">
+        <div><p class="eyebrow">PESSOAS</p><h2>Equipe</h2></div>
+        <button class="button button-primary" data-open="employee" type="button">＋ Novo integrante</button>
+      </div>
+      <section class="panel"><div class="table-wrap">
+        <table><thead><tr><th>NOME</th><th>SETOR</th><th>STATUS</th><th>AÇÕES</th></tr></thead><tbody id="team-table"></tbody></table>
+      </div><p class="empty-state" id="team-empty" hidden>Nenhum integrante cadastrado ainda.</p></section>
+    </section>
+
+    <footer class="footer"><span>feito<span class="brand-dot">.</span> · Gestão de encomendas</span><span>Monólito modular · Spring Boot</span></footer>
+  </main>
+
+  <dialog class="modal" id="editor-dialog" aria-labelledby="editor-title">
+    <form id="editor-form">
+      <div class="modal-header"><div><p class="eyebrow">GESTÃO DO ATELIÊ</p><h2 id="editor-title">Novo cadastro</h2></div><button class="icon-button" id="editor-close" type="button" aria-label="Fechar">×</button></div>
+      <div class="form-grid" id="editor-fields"></div>
+      <div class="modal-actions"><button class="button button-quiet" id="editor-cancel" type="button">Cancelar</button><button class="button button-primary" id="editor-submit" type="submit">Salvar</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

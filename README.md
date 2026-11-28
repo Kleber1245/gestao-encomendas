@@ -31,7 +31,7 @@ A empresa não tem uma fonte única de informação sobre cada encomenda. Isso c
 | Produção sem sinal | `iniciarProducao()` só passa se `sinalQuitado()` (padrão 50%). A administração pode mudar o percentual por encomenda (ex.: cliente corporativo faturado) com `ajustarPercentualSinal()`. |
 | Entrega sem receber | `registrarEntrega()` é **bloqueado** enquanto houver saldo pendente. |
 | Ninguém sabe o status | Status único (`StatusEncomenda`) com transições validadas, e trilha de auditoria (`RegistroAlteracao`) com quem mudou o quê e quando. |
-| Quais encomendas dão retrabalho/lucro | `quantidadeRetrabalhos`, preço congelado no item (`precoUnitario`) e todos os pagamentos ligados à encomenda — base para relatórios na próxima etapa. |
+| Quais encomendas dão retrabalho/lucro | `quantidadeRetrabalhos`, preço congelado no item (`precoUnitario`) e pagamentos vinculados permitem auditoria e relatórios. |
 
 ### Ciclo de vida da encomenda
 
@@ -125,36 +125,26 @@ Uma única aplicação Spring Boot (um deploy, um banco), dividida em **módulos
 
 ```
 src/main/java/br/com/encomendas/
-├── GestaoEncomendasApplication.java
-├── config/
-│   └── exception/                 # (próxima etapa) GlobalExceptionHandler
+├── GestaoEncomendasApplication.java       # inicialização Spring Boot
+├── config/exception/                      # respostas de erro HTTP
 ├── internal/
-│   ├── cliente/
-│   │   ├── entity/                # Cliente, TipoCliente                      ← implementado
-│   │   └── controller/ dto/ mapper/ repository/ service/   (próxima etapa)
-│   ├── funcionario/
-│   │   ├── entity/                # Funcionario, Setor                        ← implementado
-│   │   └── controller/ dto/ mapper/ repository/ service/   (próxima etapa)
-│   ├── produto/
-│   │   ├── entity/                # Produto                                   ← implementado
-│   │   └── controller/ dto/ mapper/ repository/ service/   (próxima etapa)
-│   └── encomenda/
-│       ├── entity/                # Encomenda, ItemEncomenda, OrdemProducao, Pagamento,
-│       │                          # RegistroAlteracao, Anexo, CapacidadeDiaria + enums  ← implementado
-│       └── controller/ dto/ mapper/ repository/ service/   (próxima etapa)
-└── shared/
-    ├── exception/                 # RegraNegocioException                     ← implementado
-    └── util/                      # Validacao                                 ← implementado
+│   ├── cliente/{controller,dto,entity,repository,service}
+│   ├── funcionario/{controller,dto,entity,mapper,repository,service}
+│   ├── produto/{controller,dto,entity,mapper,repository,service}
+│   └── encomenda/{controller,dto,entity,repository,service}
+└── shared/{exception,util}                # recursos compartilhados
 
-src/test/java/br/com/encomendas/internal/encomenda/entity/
-├── EncomendaTest.java             # regras de negócio (sem banco)
-└── MapeamentoJpaTest.java         # grava e lê uma encomenda completa no H2
+src/main/resources/
+├── static/{index.html,styles.css,app.js}  # painel web interativo servido em /
+└── application.properties
 
-docs/                              # diagrama UML (png, svg, puml)
+src/test/java/                              # regras de domínio, JPA e API REST
+docs/                                       # diagrama UML em PNG, SVG e PlantUML
 ```
 
-Os módulos possuem controllers, DTOs, services e repositories. A API cobre cadastros de clientes,
-funcionários e produtos, além do ciclo completo de uma encomenda.
+Cada módulo mantém seu controller, DTOs, service, repository e entidades próximos. A interface web
+usa a API REST da própria aplicação; não depende de outro servidor, framework JavaScript ou serviço
+externo. Os DTOs impedem que entidades JPA sejam expostas diretamente pela API.
 
 ## 5. Principais endpoints
 
@@ -163,7 +153,7 @@ funcionários e produtos, além do ciclo completo de uma encomenda.
 | `/clientes` | `POST`, `GET`, `GET /{id}`, `PATCH /{id}/contato` |
 | `/funcionarios` | `POST`, `GET`, `GET /{id}`, `PATCH /{id}/setor`, desativar/reativar |
 | `/produtos` | `POST`, `GET`, `GET /{id}`, reajuste de preço, desativar/reativar |
-| `/encomendas` | `POST`, `GET`, `GET /{id}`, itens, prazo, confirmar, iniciar produção, marcar pronta, entrega, pagamentos e cancelamento |
+| `/encomendas` | Cadastro/consulta, configuração inicial atômica, itens, prazo, confirmação, equipe, revisão da ficha, produção, pronta, entrega, pagamentos, sinal, anexos e cancelamento |
 
 ## 6. Como executar
 
@@ -182,6 +172,12 @@ cd gestao-encomendas
 
 Com a aplicação rodando, as tabelas geradas a partir das entidades podem ser vistas em
 **http://localhost:8080/h2-console** — JDBC URL `jdbc:h2:mem:encomendas`, usuário `sa`, senha em branco.
+O painel web interativo fica em **http://localhost:8080/**. Nele é possível cadastrar clientes,
+produtos e funcionários; editar contatos, preços e setores; abrir/configurar encomendas; consultar
+indicadores; registrar pagamentos; ajustar o sinal; alterar/confirmar a ficha de produção; anexar
+referências; e acompanhar produção, conclusão, entrega e cancelamento. O fluxo valida as mesmas
+regras de domínio usadas pela API. Para testar, cadastre primeiro um cliente, um produto e um
+funcionário do setor de atendimento.
 
 **Tecnologias:** Java 17 · Spring Boot 3.3 · Spring Data JPA / Hibernate 6 · H2 (desenvolvimento) · JUnit 5 + AssertJ · PlantUML.
 

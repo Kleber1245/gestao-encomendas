@@ -7,6 +7,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -40,7 +41,7 @@ class EndpointsProdutoFuncionarioTest {
                 .andExpect(jsonPath("$.precoBase").value(45.00));
 
         mvc.perform(get("/produtos")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.content[0].nome").value("Caneca personalizada"));
+                .andExpect(jsonPath("$.content[*].nome").value(hasItem("Caneca personalizada")));
     }
 
     @Test
@@ -68,7 +69,7 @@ class EndpointsProdutoFuncionarioTest {
 
         mvc.perform(get("/funcionarios").param("setor", "PRODUCAO"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content[0].nome").value("Bruno"));
+                .andExpect(jsonPath("$.content[*].nome").value(hasItem("Bruno")));
 
         mvc.perform(patch("/funcionarios/" + id + "/desativar")).andExpect(status().isNoContent());
         // desativar de novo -> regra de negócio (422)

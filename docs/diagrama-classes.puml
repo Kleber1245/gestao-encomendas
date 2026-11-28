@@ -11,10 +11,11 @@ skinparam class {
 skinparam enum {
   BackgroundColor #F4F4F4
 }
-title Sistema de Gestão de Encomendas Personalizadas — Diagrama de Classes (Etapa 2)
+title Sistema de Gestão de Encomendas Personalizadas — Diagrama de Classes do Domínio
 
 class Encomenda <<raiz do agregado>> {
   - id : Long
+  - versao : Long
   - canalOrigem : CanalAtendimento
   - ocasiao : Ocasiao
   - status : StatusEncomenda

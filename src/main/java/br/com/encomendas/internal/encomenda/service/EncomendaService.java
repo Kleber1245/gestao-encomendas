@@ -68,6 +68,19 @@ public class EncomendaService {
     }
 
     @Transactional
+    public EncomendaResumoResponse configurarRascunho(Long id, ConfigurarEncomendaRequest request) {
+        Encomenda encomenda = buscarEntidadePorId(id);
+        Funcionario responsavel = funcionarioService.buscarEntidadePorId(request.responsavelId());
+        encomenda.adicionarItem(produtoService.buscarEntidadePorId(request.produtoId()),
+                request.quantidade(), request.personalizacao(), responsavel);
+        CapacidadeDiaria dia = capacidadeRepository.findByData(request.dataEntrega())
+                .orElseGet(() -> capacidadeRepository.save(
+                        new CapacidadeDiaria(request.dataEntrega(), request.capacidadeMaxima())));
+        encomenda.definirDataEntrega(dia, responsavel);
+        return paraResumo(encomenda);
+    }
+
+    @Transactional
     public EncomendaResumoResponse definirPrazo(Long id, DefinirPrazoRequest request) {
         Encomenda encomenda = buscarEntidadePorId(id);
         CapacidadeDiaria dia = capacidadeRepository.findByData(request.dataEntrega())
@@ -93,6 +106,31 @@ public class EncomendaService {
     }
 
     @Transactional
+    public EncomendaResumoResponse designarParaProducao(Long id, DesignarProducaoRequest request) {
+        Encomenda encomenda = buscarEntidadePorId(id);
+        encomenda.designarParaProducao(
+                funcionarioService.buscarEntidadePorId(request.operadorId()),
+                funcionarioService.buscarEntidadePorId(request.responsavelId()));
+        return paraResumo(encomenda);
+    }
+
+    @Transactional
+    public EncomendaResumoResponse alterarEspecificacao(Long id, AlterarEspecificacaoRequest request) {
+        Encomenda encomenda = buscarEntidadePorId(id);
+        encomenda.alterarEspecificacao(request.especificacao(),
+                funcionarioService.buscarEntidadePorId(request.responsavelId()));
+        return paraResumo(encomenda);
+    }
+
+    @Transactional
+    public EncomendaResumoResponse confirmarRevisaoNaProducao(Long id, AcaoFuncionarioRequest request) {
+        Encomenda encomenda = buscarEntidadePorId(id);
+        encomenda.confirmarRevisaoNaProducao(
+                funcionarioService.buscarEntidadePorId(request.funcionarioId()));
+        return paraResumo(encomenda);
+    }
+
+    @Transactional
     public EncomendaResumoResponse marcarComoPronta(Long id, AcaoFuncionarioRequest request) {
         Encomenda encomenda = buscarEntidadePorId(id);
         encomenda.marcarComoPronta(funcionarioService.buscarEntidadePorId(request.funcionarioId()));
@@ -111,6 +149,22 @@ public class EncomendaService {
         Encomenda encomenda = buscarEntidadePorId(id);
         Funcionario recebidoPor = funcionarioService.buscarEntidadePorId(request.recebidoPorId());
         encomenda.registrarPagamento(request.valor(), request.forma(), recebidoPor);
+        return paraResumo(encomenda);
+    }
+
+    @Transactional
+    public EncomendaResumoResponse ajustarPercentualSinal(Long id, AjustarSinalRequest request) {
+        Encomenda encomenda = buscarEntidadePorId(id);
+        encomenda.ajustarPercentualSinal(request.percentual(),
+                funcionarioService.buscarEntidadePorId(request.responsavelId()));
+        return paraResumo(encomenda);
+    }
+
+    @Transactional
+    public EncomendaResumoResponse anexarArquivo(Long id, AnexarArquivoRequest request) {
+        Encomenda encomenda = buscarEntidadePorId(id);
+        encomenda.anexarArquivo(request.nomeArquivo(), request.url(),
+                funcionarioService.buscarEntidadePorId(request.responsavelId()));
         return paraResumo(encomenda);
     }
 
